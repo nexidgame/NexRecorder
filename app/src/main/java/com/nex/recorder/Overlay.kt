@@ -178,23 +178,14 @@ class OverlayService : Service() {
 
     private fun show() {
         if (view != null || !Settings.canDrawOverlays(this)) return
-        val size = dp(48)
+        val size = dp(44)
         val v = View(this).apply {
-            val outer = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(91, 155, 255), Color.rgb(29, 78, 216)),
-            ).apply {
+            background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
+                setColor(Color.argb(230, 37, 99, 235))
                 setStroke(dp(2), Color.WHITE)
             }
-            val dot = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.WHITE)
-            }
-            background = LayerDrawable(arrayOf(outer, dot)).apply {
-                setLayerInset(1, dp(15), dp(15), dp(15), dp(15))
-            }
-            elevation = dp(6).toFloat()
+            elevation = dp(4).toFloat()
             contentDescription = "Mulai rekam"
         }
         lp = WindowManager.LayoutParams(
@@ -451,3 +442,4 @@ internal class TrashView(context: Context) : View(context) {
         canvas.drawLine(w * 0.54f, h * 0.47f, w * 0.54f, h * 0.65f, fg)
     }
 }
+

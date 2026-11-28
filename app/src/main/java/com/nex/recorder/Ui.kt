@@ -69,6 +69,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -335,33 +337,69 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-internal fun TabHeader(icon: NexIcon, title: String, subtitle: String? = null) {
+internal fun TabHeader(
+    icon: NexIcon,
+    title: String,
+    subtitle: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(top = 12.dp, bottom = 4.dp),
+            .padding(top = 14.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(BlueBrush),
-            contentAlignment = Alignment.Center,
-        ) { NexIconView(icon, Color.White, 22.dp) }
+                .width(4.dp)
+                .height(40.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Brush.verticalGradient(listOf(Color(0xFF38BDF8), BlueBottom))),
+        )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(
+                title.uppercase(),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 2.sp,
+                maxLines = 1,
+            )
             if (subtitle != null) {
                 Text(
                     subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    letterSpacing = 0.5.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
+        trailing?.invoke()
+    }
+}
+
+@Composable
+private fun StatusPill(recording: Boolean) {
+    val bg = if (recording) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
+    val fg = if (recording) Color.White else MaterialTheme.colorScheme.primary
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(bg)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(fg))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            if (recording) "REC" else "SIAP",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp,
+            color = fg,
+        )
     }
 }
 
@@ -388,7 +426,7 @@ private fun RecordTab(
         Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TabHeader(NexIcon.REC, "Nex Recorder", "Perekam layar ringan")
+        TabHeader(NexIcon.REC, "Nex Recorder", "Perekam layar ringan") { StatusPill(recording) }
         Spacer(Modifier.weight(1f))
         RecordButton(recording, if (recording) onStop else onStart)
         Spacer(Modifier.height(12.dp))
@@ -513,44 +551,79 @@ private fun FeatureTile(
 
 @Composable
 private fun RecordButton(recording: Boolean, onClick: () -> Unit) {
-    val glyph by animateDpAsState(if (recording) 32.dp else 38.dp, label = "glyph")
-    val corner by animateDpAsState(if (recording) 9.dp else 19.dp, label = "corner")
-    val pulse = rememberInfiniteTransition(label = "pulse")
-    val haloAlpha by pulse.animateFloat(
-        initialValue = 0.10f,
-        targetValue = if (recording) 0.30f else 0.10f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
-        label = "halo",
+    val primary = MaterialTheme.colorScheme.primary
+    val cyan = Color(0xFF38BDF8)
+    val spin = rememberInfiniteTransition(label = "spin")
+    val angle by spin.animateFloat(
+        initialValue = 0f,
+        targetValue = if (recording) 360f else 0f,
+        animationSpec = infiniteRepeatable(tween(5000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "angle",
     )
-    Box(Modifier.size(184.dp), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier
-                .size(184.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = haloAlpha)),
-        )
-        Box(
-            Modifier
-                .size(146.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
-        )
-        Box(
-            Modifier
-                .size(110.dp)
-                .shadow(12.dp, CircleShape)
-                .clip(CircleShape)
-                .background(BlueBrush)
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier
-                    .size(glyph)
-                    .clip(RoundedCornerShape(corner))
-                    .background(Color.White),
+    Box(Modifier.size(208.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val c = center
+            val r = size.minDimension / 2f
+            // cahaya lembut di belakang
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(primary.copy(alpha = if (recording) 0.38f else 0.24f), Color.Transparent),
+                    center = c, radius = r,
+                ),
+                radius = r, center = c,
             )
+            // cincin garis-garis (tick) berputar saat merekam
+            rotate(angle, c) {
+                for (i in 0 until 72) {
+                    val a = Math.toRadians(i * 5.0)
+                    val long = i % 6 == 0
+                    val r1 = r * 0.93f
+                    val r2 = r * (if (long) 0.84f else 0.88f)
+                    drawLine(
+                        primary.copy(alpha = if (long) 0.85f else 0.35f),
+                        Offset(c.x + r1 * Math.cos(a).toFloat(), c.y + r1 * Math.sin(a).toFloat()),
+                        Offset(c.x + r2 * Math.cos(a).toFloat(), c.y + r2 * Math.sin(a).toFloat()),
+                        strokeWidth = if (long) 2.5.dp.toPx() else 1.5.dp.toPx(),
+                        cap = StrokeCap.Round,
+                    )
+                }
+            }
+            // tiga busur neon berputar berlawanan arah
+            rotate(-angle * 1.6f, c) {
+                val rr = r * 0.74f
+                val sweep = Brush.sweepGradient(listOf(cyan, primary, cyan), center = c)
+                for (k in 0 until 3) {
+                    drawArc(
+                        brush = sweep,
+                        startAngle = k * 120f + 10f,
+                        sweepAngle = 90f,
+                        useCenter = false,
+                        topLeft = Offset(c.x - rr, c.y - rr),
+                        size = Size(rr * 2, rr * 2),
+                        style = Stroke(4.dp.toPx(), cap = StrokeCap.Round),
+                    )
+                }
+            }
+            // cincin tipis penghias
+            drawCircle(primary.copy(alpha = 0.35f), r * 0.62f, c, style = Stroke(1.dp.toPx()))
+            // inti gradien
+            drawCircle(Brush.verticalGradient(listOf(BlueTop, BlueBottom), startY = c.y - r * 0.55f, endY = c.y + r * 0.55f), r * 0.55f, c)
+            drawCircle(Color.White.copy(alpha = 0.35f), r * 0.50f, c, style = Stroke(1.5.dp.toPx()))
+            // ikon: titik rekam (siap) atau kotak berhenti (merekam)
+            if (recording) {
+                val s = r * 0.26f
+                drawRoundRect(Color.White, Offset(c.x - s / 2f, c.y - s / 2f), Size(s, s), CornerRadius(s * 0.28f))
+            } else {
+                drawCircle(Color.White, r * 0.15f, c)
+                drawCircle(Color.White, r * 0.27f, c, style = Stroke(2.5.dp.toPx()))
+            }
         }
+        Box(
+            Modifier
+                .size(116.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onClick),
+        )
     }
 }
 
