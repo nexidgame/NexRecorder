@@ -4,9 +4,6 @@
     <!-- Cincin neon bersegmen -->
     <path android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round"
         android:pathData="M61.76,25.02A30,30 0 0 1 82.98,61.76M75.21,75.21A30,30 0 0 1 32.79,75.21M25.02,61.76A30,30 0 0 1 46.24,25.02" />
-    <!-- Cincin tipis dalam -->
-    <path android:strokeColor="#9BE3FF" android:strokeWidth="1.2" android:strokeAlpha="0.8"
-        android:pathData="M54,54m-22,0a22,22 0 1,1 44,0a22,22 0 1,1 -44,0" />
     <!-- Tombol play (video) -->
     <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="3"
         android:strokeLineJoin="round"

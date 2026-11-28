@@ -63,7 +63,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -84,9 +83,7 @@ import kotlin.math.roundToInt
 
 // ---------------------------------------------------------------- Tema biru modern
 
-private val BlueTop = Color(0xFF5B9BFF)
-private val BlueBottom = Color(0xFF1D4ED8)
-private val BlueBrush = Brush.verticalGradient(listOf(BlueTop, BlueBottom))
+private val BlueSolid = Color(0xFF2F6BEA)
 
 private val NexLight = lightColorScheme(
     primary = Color(0xFF2563EB),
@@ -354,14 +351,14 @@ internal fun TabHeader(
                 .width(4.dp)
                 .height(40.dp)
                 .clip(RoundedCornerShape(50))
-                .background(Brush.verticalGradient(listOf(Color(0xFF38BDF8), BlueBottom))),
+                .background(MaterialTheme.colorScheme.primary),
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 title.uppercase(),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Medium,
                 letterSpacing = 2.sp,
                 maxLines = 1,
             )
@@ -502,7 +499,7 @@ private fun FeatureTile(
             .height(104.dp)
             .clip(shape)
             .then(
-                if (on) Modifier.background(BlueBrush)
+                if (on) Modifier.background(BlueSolid)
                 else Modifier
                     .background(MaterialTheme.colorScheme.surfaceContainer)
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
@@ -552,7 +549,7 @@ private fun FeatureTile(
 @Composable
 private fun RecordButton(recording: Boolean, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
-    val cyan = Color(0xFF38BDF8)
+    val cyan = Color(0xFF38A8F5)
     val spin = rememberInfiniteTransition(label = "spin")
     val angle by spin.animateFloat(
         initialValue = 0f,
@@ -564,14 +561,8 @@ private fun RecordButton(recording: Boolean, onClick: () -> Unit) {
         Canvas(Modifier.fillMaxSize()) {
             val c = center
             val r = size.minDimension / 2f
-            // cahaya lembut di belakang
-            drawCircle(
-                Brush.radialGradient(
-                    listOf(primary.copy(alpha = if (recording) 0.38f else 0.24f), Color.Transparent),
-                    center = c, radius = r,
-                ),
-                radius = r, center = c,
-            )
+            // lingkaran latar datar
+            drawCircle(primary.copy(alpha = if (recording) 0.22f else 0.10f), r, c)
             // cincin garis-garis (tick) berputar saat merekam
             rotate(angle, c) {
                 for (i in 0 until 72) {
@@ -591,10 +582,9 @@ private fun RecordButton(recording: Boolean, onClick: () -> Unit) {
             // tiga busur neon berputar berlawanan arah
             rotate(-angle * 1.6f, c) {
                 val rr = r * 0.74f
-                val sweep = Brush.sweepGradient(listOf(cyan, primary, cyan), center = c)
                 for (k in 0 until 3) {
                     drawArc(
-                        brush = sweep,
+                        color = cyan,
                         startAngle = k * 120f + 10f,
                         sweepAngle = 90f,
                         useCenter = false,
@@ -606,8 +596,8 @@ private fun RecordButton(recording: Boolean, onClick: () -> Unit) {
             }
             // cincin tipis penghias
             drawCircle(primary.copy(alpha = 0.35f), r * 0.62f, c, style = Stroke(1.dp.toPx()))
-            // inti gradien
-            drawCircle(Brush.verticalGradient(listOf(BlueTop, BlueBottom), startY = c.y - r * 0.55f, endY = c.y + r * 0.55f), r * 0.55f, c)
+            // inti datar
+            drawCircle(BlueSolid.copy(alpha = 1f).let { Color(0xFF3B7BEF) }, r * 0.55f, c)
             drawCircle(Color.White.copy(alpha = 0.35f), r * 0.50f, c, style = Stroke(1.5.dp.toPx()))
             // ikon: titik rekam (siap) atau kotak berhenti (merekam)
             if (recording) {
