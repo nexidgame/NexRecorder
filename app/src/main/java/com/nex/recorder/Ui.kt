@@ -286,6 +286,7 @@ fun MainScreen(
                 },
             ) {
                 Tab.entries.forEachIndexed { i, t ->
+                    if (t == Tab.PENGATURAN) Spacer(Modifier.weight(1f))
                     NavigationRailItem(
                         selected = tab == i,
                         onClick = { tab = i },
