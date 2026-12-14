@@ -65,6 +65,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.sp
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -273,7 +275,9 @@ fun MainScreen(
                 .padding(pad)
                 .fillMaxSize(),
         ) {
+            val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
             NavigationRail(
+                modifier = if (landscape) Modifier.verticalScroll(rememberScrollState()) else Modifier,
                 containerColor = RailDark,
                 header = {
                     Box(
@@ -286,7 +290,7 @@ fun MainScreen(
                 },
             ) {
                 Tab.entries.forEachIndexed { i, t ->
-                    if (t == Tab.PENGATURAN) Spacer(Modifier.weight(1f))
+                    if (t == Tab.PENGATURAN && !landscape) Spacer(Modifier.weight(1f))
                     NavigationRailItem(
                         selected = tab == i,
                         onClick = { tab = i },
